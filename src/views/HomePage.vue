@@ -61,3 +61,194 @@
     </ion-content>
   </ion-page>
 </template>
+
+<style scoped>
+/* Fond noir pour toute la page */
+.saber-content {
+  --background: #000;
+}
+
+/* Conteneur principal : flex vertical, elements alignes en bas */
+.saber-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding-bottom: 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- Lame ---- */
+
+/* Conteneur positionne juste au-dessus de la poignee */
+.blade-container {
+  position: absolute;
+  bottom: calc(50% + 60px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* La lame solide */
+.blade {
+  width: 8px;
+  height: 55vh;
+  border-radius: 4px 4px 0 0;
+  background: var(--blade-color, #4488ff);
+  /* Initialement invisible (scaleY=0), elle "pousse" depuis la poignee */
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  /* Animation fluide avec courbe de Bezier pour un effet "snap" */
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+  position: relative;
+  z-index: 2;
+}
+
+/* Quand allumee : la lame atteint sa taille complete */
+.blade--on {
+  transform: scaleY(1);
+}
+
+/* Le halo lumineux (meme position, plus large, floute) */
+.blade-glow {
+  position: absolute;
+  bottom: calc(50% + 60px);
+  width: 30px;
+  height: 55vh;
+  border-radius: 15px 15px 0 0;
+  background: var(--blade-color, #4488ff);
+  opacity: 0;
+  /* Le flou cree l'effet de lueur */
+  filter: blur(18px);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+  opacity 0.4s ease;
+  will-change: transform, opacity;
+  z-index: 1;
+}
+
+/* Quand allumee : le halo pulse doucement */
+.blade-glow--on {
+  transform: scaleY(1);
+  opacity: 0.6;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Animation de pulsation du halo */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.75; }
+}
+
+/* ---- Poignee ---- */
+.hilt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+}
+
+/* Embout superieur (emetteur) */
+.hilt-top {
+  width: 18px;
+  height: 20px;
+  background: linear-gradient(to bottom, #888, #aaa);
+  border-radius: 3px 3px 0 0;
+  border: 1px solid #666;
+}
+
+/* Corps de la poignee */
+.hilt-grip {
+  width: 22px;
+  height: 100px;
+  background: linear-gradient(to right, #555, #777, #555);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  border-left: 1px solid #444;
+  border-right: 1px solid #444;
+}
+
+/* Rainures decoratives */
+.hilt-ridge {
+  width: 24px;
+  height: 2px;
+  background: #444;
+  border-radius: 1px;
+}
+
+/* Base de la poignee */
+.hilt-pommel {
+  width: 26px;
+  height: 14px;
+  background: linear-gradient(to bottom, #777, #555);
+  border-radius: 0 0 4px 4px;
+  border: 1px solid #444;
+  border-top: none;
+}
+
+/* ---- Bouton power ---- */
+.power-btn {
+  margin-top: 30px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid #444;
+  background: #1a1a1a;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 3;
+  /* Supprime le flash bleu au tap sur mobile */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Effet visuel au moment du tap */
+.power-btn:active {
+  transform: scale(0.92);
+}
+
+/* Etat allume : bordure et glow de la couleur du sabre */
+.power-btn--on {
+  border-color: var(--btn-color, #4488ff);
+  color: var(--btn-color, #4488ff);
+  box-shadow: 0 0 20px var(--btn-color, #4488ff);
+}
+
+/* ---- Selecteur de couleur ---- */
+.color-picker {
+  display: flex;
+  gap: 16px;
+  margin-top: 40px;
+  z-index: 3;
+}
+
+.color-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #333;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.color-swatch:active {
+  transform: scale(0.9);
+}
+
+/* Pastille selectionnee : bordure blanche + legere lueur */
+.color-swatch--active {
+  border-color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  transform: scale(1.15);
+}
+</style>
