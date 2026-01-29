@@ -63,10 +63,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
 import { IonContent, IonPage } from '@ionic/vue';
+import { Capacitor } from '@capacitor/core';
 
-// Les 5 couleurs de cristal kyber disponibles
+// Import des trois composables
+import { useLightsaberSound } from '@/composables/useLightsaberSound';
+import { useMotionDetector } from '@/composables/useMotionDetector';
+import { useHapticFeedback } from '@/composables/useHapticFeedback';
+
+// ---- Etat reactif ----
+
 const colors = [
   { name: 'blue', value: '#4488ff' },
   { name: 'green', value: '#44ff44' },
@@ -75,19 +82,69 @@ const colors = [
   { name: 'yellow', value: '#ffdd00' },
 ];
 
-// Etat reactif : le sabre est-il allume ?
 const isOn = ref(false);
-
-// Couleur selectionnee (par defaut : bleu)
 const selectedColor = ref(colors[0].value);
-
-// Couleur active (computed pour la reactivite dans le template)
 const activeColor = computed(() => selectedColor.value);
 
-// Toggle ON/OFF basique (pour l'instant, juste l'animation visuelle)
-function toggle() {
-  isOn.value = !isOn.value;
+// ---- Initialisation des composables ----
+
+// Sons
+const { startHum, stopHum, playIgnite, playRetract, playSwing } =
+    useLightsaberSound();
+
+// Vibrations
+const { vibrateIgnite, vibrateSwing, vibrateRetract } =
+    useHapticFeedback();
+
+// Callback appele quand un swing est detecte par l'accelerometre
+function onSwingDetected() {
+  if (!isOn.value) return; // Securite : pas de swing si le sabre est eteint
+  playSwing();
+  vibrateSwing();
 }
+
+// Detection de mouvement (on lui passe le callback)
+const { start: startMotion, stop: stopMotion } =
+    useMotionDetector(onSwingDetected);
+
+// ---- Toggle ON/OFF ----
+
+async function toggle() {
+  if (isOn.value) {
+    // --- Extinction ---
+    isOn.value = false;
+    playRetract();       // Son d'extinction
+    vibrateRetract();    // Vibration
+    stopHum();           // Arret du bourdonnement
+    await stopMotion();  // Arret de l'accelerometre
+  } else {
+    // --- Allumage ---
+    isOn.value = true;
+    playIgnite();        // Son d'allumage
+    vibrateIgnite();     // Vibration
+    // On demarre le hum apres 400ms (pour laisser le son d'allumage finir)
+    setTimeout(() => {
+      if (isOn.value) startHum();
+    }, 400);
+    await startMotion(); // Demarrage de l'accelerometre
+  }
+}
+
+// ---- Configuration StatusBar (uniquement sur mobile natif) ----
+
+if (Capacitor.isNativePlatform()) {
+  import('@capacitor/status-bar').then(({ StatusBar, Style }) => {
+    StatusBar.setStyle({ style: Style.Dark });
+    StatusBar.setBackgroundColor({ color: '#000000' });
+  });
+}
+
+// ---- Nettoyage a la destruction du composant ----
+
+onBeforeUnmount(async () => {
+  stopHum();
+  await stopMotion();
+});
 </script>
 
 <style scoped>
