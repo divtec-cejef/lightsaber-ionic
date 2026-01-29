@@ -3,8 +3,8 @@
     <ion-content :fullscreen="true" :scroll-y="false" class="saber-content">
       <div class="saber-scene">
 
-        <!-- La lame et son halo lumineux -->
-        <div class="blade-container">
+        <!-- Assemblage du sabre : lame + poignee groupees -->
+        <div class="saber-assembly">
           <!-- La lame solide (rectangle fin et colore) -->
           <div
               class="blade"
@@ -17,16 +17,17 @@
               :class="{ 'blade-glow--on': isOn }"
               :style="{ '--blade-color': activeColor }"
           ></div>
-        </div>
 
-        <!-- La poignee du sabre -->
-        <div class="hilt">
-          <div class="hilt-top"></div>
-          <div class="hilt-grip">
-            <!-- 6 rainures decoratives sur la poignee -->
-            <div class="hilt-ridge" v-for="n in 6" :key="n"></div>
+          <!-- La poignee du sabre -->
+          <div class="hilt">
+            <div class="hilt-top"></div>
+            <div class="hilt-grip">
+              <!-- 6 rainures decoratives sur la poignee -->
+              <div class="hilt-ridge" v-for="n in 6" :key="n"></div>
+            </div>
+            <div class="hilt-pommel"></div>
           </div>
-          <div class="hilt-pommel"></div>
+
         </div>
 
         <!-- Le bouton power (icone SVG standard) -->
@@ -165,42 +166,50 @@ onBeforeUnmount(async () => {
   overflow: hidden;
 }
 
-/* ---- Lame ---- */
+/* ---- Assemblage lame + poignee ---- */
 
-/* Conteneur positionne juste au-dessus de la poignee */
-.blade-container {
-  position: absolute;
-  bottom: calc(50% + 60px);
+/*
+ * Le saber-assembly regroupe la lame et la poignee.
+ * Il est en position relative pour que la lame (absolute)
+ * se positionne par rapport a lui.
+ */
+.saber-assembly {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  z-index: 3;
 }
 
 /* La lame solide */
 .blade {
+  /* Positionnee juste au-dessus de l'assemblage (= au-dessus de la poignee) */
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
   width: 8px;
   height: 55vh;
   border-radius: 4px 4px 0 0;
   background: var(--blade-color, #4488ff);
-  /* Initialement invisible (scaleY=0), elle "pousse" depuis la poignee */
-  transform: scaleY(0);
+  /* translateX(-50%) centre la lame, scaleY(0) la rend invisible */
+  transform: translateX(-50%) scaleY(0);
   transform-origin: bottom center;
   /* Animation fluide avec courbe de Bezier pour un effet "snap" */
   transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   will-change: transform;
-  position: relative;
   z-index: 2;
 }
 
 /* Quand allumee : la lame atteint sa taille complete */
 .blade--on {
-  transform: scaleY(1);
+  transform: translateX(-50%) scaleY(1);
 }
 
 /* Le halo lumineux (meme position, plus large, floute) */
 .blade-glow {
   position: absolute;
-  bottom: calc(50% + 60px);
+  bottom: 100%;
+  left: 50%;
   width: 30px;
   height: 55vh;
   border-radius: 15px 15px 0 0;
@@ -208,7 +217,7 @@ onBeforeUnmount(async () => {
   opacity: 0;
   /* Le flou cree l'effet de lueur */
   filter: blur(18px);
-  transform: scaleY(0);
+  transform: translateX(-50%) scaleY(0);
   transform-origin: bottom center;
   transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
   opacity 0.4s ease;
@@ -218,7 +227,7 @@ onBeforeUnmount(async () => {
 
 /* Quand allumee : le halo pulse doucement */
 .blade-glow--on {
-  transform: scaleY(1);
+  transform: translateX(-50%) scaleY(1);
   opacity: 0.6;
   animation: pulse-glow 2s ease-in-out infinite;
 }
@@ -234,7 +243,6 @@ onBeforeUnmount(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 3;
 }
 
 /* Embout superieur (emetteur) */
@@ -276,6 +284,7 @@ onBeforeUnmount(async () => {
   border: 1px solid #444;
   border-top: none;
 }
+
 
 /* ---- Bouton power ---- */
 .power-btn {
