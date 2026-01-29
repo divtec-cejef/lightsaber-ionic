@@ -62,6 +62,34 @@
   </ion-page>
 </template>
 
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { IonContent, IonPage } from '@ionic/vue';
+
+// Les 5 couleurs de cristal kyber disponibles
+const colors = [
+  { name: 'blue', value: '#4488ff' },
+  { name: 'green', value: '#44ff44' },
+  { name: 'red', value: '#ff2222' },
+  { name: 'purple', value: '#bb44ff' },
+  { name: 'yellow', value: '#ffdd00' },
+];
+
+// Etat reactif : le sabre est-il allume ?
+const isOn = ref(false);
+
+// Couleur selectionnee (par defaut : bleu)
+const selectedColor = ref(colors[0].value);
+
+// Couleur active (computed pour la reactivite dans le template)
+const activeColor = computed(() => selectedColor.value);
+
+// Toggle ON/OFF basique (pour l'instant, juste l'animation visuelle)
+function toggle() {
+  isOn.value = !isOn.value;
+}
+</script>
+
 <style scoped>
 /* Fond noir pour toute la page */
 .saber-content {
