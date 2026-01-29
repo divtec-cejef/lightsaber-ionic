@@ -19,7 +19,15 @@
           ></div>
         </div>
 
-        <!-- La poignee du sabre (Chapitre 2.3) -->
+        <!-- La poignee du sabre -->
+        <div class="hilt">
+          <div class="hilt-top"></div>
+          <div class="hilt-grip">
+            <!-- 6 rainures decoratives sur la poignee -->
+            <div class="hilt-ridge" v-for="n in 6" :key="n"></div>
+          </div>
+          <div class="hilt-pommel"></div>
+        </div>
 
         <!-- Le bouton power (Chapitre 2.4) -->
 
