@@ -29,7 +29,20 @@
           <div class="hilt-pommel"></div>
         </div>
 
-        <!-- Le bouton power (Chapitre 2.4) -->
+        <!-- Le bouton power (icone SVG standard) -->
+        <button
+            class="power-btn"
+            :class="{ 'power-btn--on': isOn }"
+            :style="{ '--btn-color': activeColor }"
+            @click="toggle"
+        >
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none"
+               stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="12" />
+            <path d="M16.24 7.76a6 6 0 1 1-8.49 0" />
+          </svg>
+        </button>
 
         <!-- Le selecteur de couleur (Chapitre 2.5) -->
 
