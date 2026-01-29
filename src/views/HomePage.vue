@@ -44,7 +44,18 @@
           </svg>
         </button>
 
-        <!-- Le selecteur de couleur (Chapitre 2.5) -->
+        <!-- Le selecteur de couleur (visible uniquement quand le sabre est eteint) -->
+        <div class="color-picker" v-show="!isOn">
+          <button
+              v-for="color in colors"
+              :key="color.name"
+              class="color-swatch"
+              :class="{ 'color-swatch--active': selectedColor === color.value }"
+              :style="{ background: color.value }"
+              @click="selectedColor = color.value"
+          >
+          </button>
+        </div>
 
       </div>
     </ion-content>
